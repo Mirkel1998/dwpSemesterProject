@@ -1,9 +1,13 @@
 <?php
 
-// Shared page opening: expects $pdo from bootstrap.php and optional $pageTitle.
+// Shared page opening: expects $container from src/bootstrap.php and optional $pageTitle.
 // It reads the signed-in user and queued flash messages for the navigation bar.
-$navUser = current_user($pdo);
-$flashes = pull_flashes();
+use App\Core\Auth;
+use App\Core\Flash;
+use App\Service\LevelRules;
+
+$navUser = $container->get(Auth::class)->user();
+$flashes = $container->get(Flash::class)->pull();
 $mascotPage = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php', '.php');
 if ($mascotPage === 'profile' && ($_GET['view'] ?? '') === 'tickets') {
     $mascotPage = 'tickets';
@@ -37,7 +41,7 @@ $mascotCount = $mascotCounts[$mascotPage] ?? 1;
     <title><?= e($pageTitle ?? 'Pixel Cinema') ?> - Pixel Cinema</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styling/pixelArt.css">
+    <link rel="stylesheet" href="../styling/pixelArt.css">
 </head>
 <body class="page-<?= e($mascotPage) ?>">
 <header class="topbar">
@@ -52,13 +56,12 @@ $mascotCount = $mascotCounts[$mascotPage] ?? 1;
         <a href="contact.php">Contact</a>
         <?php if ($navUser):
             $lvl = (int) $navUser['level'];
-            $base = LevelRules::xpForLevel($lvl);
             $next = LevelRules::xpForLevel($lvl + 1);
-            $pct = (int) round(((int) $navUser['xp'] - $base) / ($next - $base) * 100);
+            $pct = LevelRules::progressPercent($lvl, (int) $navUser['xp']);
             ?>
             <span class="xpbar small" title="<?= (int) $navUser['xp'] ?> / <?= $next ?> XP"><span style="width:<?= $pct ?>%"></span></span>
             <form method="post" action="logout.php" class="inline">
-                <?= csrf_field() ?>
+                <?= $csrf->field() ?>
                 <button class="btn small" type="submit">Logout</button>
             </form>
         <?php endif; ?>

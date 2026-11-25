@@ -2,7 +2,7 @@
 <?php if ($mascotCount > 0): ?>
 <aside class="mascot-trail mascot-trail--<?= e($mascotPage) ?>" aria-hidden="true">
     <?php for ($mascotIndex = 0; $mascotIndex < $mascotCount; $mascotIndex++): ?>
-    <img src="assets/mascot.svg" alt="" loading="lazy" decoding="async">
+    <img src="../assets/mascot.svg" alt="" loading="lazy" decoding="async">
     <?php endfor; ?>
 </aside>
 <?php endif; ?>

@@ -1,29 +1,54 @@
 # dwpSemesterProject
 1. semester DWP project PBA-WD
 
+## Code structure
+
+Every page in `pages/` (`book.php`, `profile.php`, ...) is a thin entry point: it loads
+`src/bootstrap.php`, asks one controller method for its data, and renders the
+markup below it. Application code lives in `src/` under the `App\` namespace
+and is loaded by the autoloader in `src/autoload.php`:
+
+- `src/Controller/` - one class per area; reads the request and returns page data.
+- `src/Service/` - business rules (booking, gamification, validation).
+- `src/Repository/` - the only place that runs SQL.
+- `src/Core/` - framework pieces: `Container` (dependency injection), `Session`,
+  `Auth`, `Csrf`, `Flash`, `Request`, `Response`, `Url`, `Database`.
+
+Layers depend downwards only: controllers use services and repositories, and
+services use repositories. `includes/` now only holds the shared page layout.
+
 ## Optional navigation modules
 
 The shared navbar links to Home, Movies, My Account, News, FAQ, and Contact.
 Admin is only shown to signed-in administrators. News and FAQ are standalone
-pages (`news.php` and `faq.php`). Contact submissions are stored for review in
+pages (`pages/news.php` and `pages/faq.php`). Contact submissions are stored for review in
 the admin-only Contact messages inbox.
 
-Home (`index.php`) is a movie-night landing page. Movies (`movies.php`) is a
+Home (`pages/index.php`; the project root forwards to it) is a movie-night landing page. Movies (`pages/movies.php`) is a
 separate catalogue with genre filters, search, and sorting. To add the Sci-Fi
 category and tag the matching sample films in an existing database, run:
 
 ```sh
-/Applications/XAMPP/bin/php db/migrate_movie_genres.php
+/Applications/XAMPP/bin/php db/migrations/migrate_movie_genres.php
 ```
 
 To enable contact-message storage in an existing database, run:
 
 ```sh
-/Applications/XAMPP/bin/php db/migrate_contact_messages.php
+/Applications/XAMPP/bin/php db/migrations/migrate_contact_messages.php
 ```
 
+Test/demo data lives in `db/seeds/`. Run the seeders from the project root:
+
+```sh
+/Applications/XAMPP/bin/php db/seeds/seed_users.php
+/Applications/XAMPP/bin/php db/seeds/seed_showtimes.php
+```
+
+`db/seeds/seed_showtimes.sql` is an SQL equivalent of the showtimes seeder.
+
 The News and FAQ pages can be removed by deleting their page files and navbar
-links. Contact is isolated in `contact.php`, `contact_messages.php`, and
-`db/migrate_contact_messages.php`; remove those pieces, its navbar/admin links,
+links. Contact is isolated in `pages/contact.php`, `pages/contact_messages.php`, and
+`db/migrations/migrate_contact_messages.php`; remove those pieces, its navbar/admin links,
 and the `contact_messages` table definition from `db/CreateMovieDB.sql` if that
 module is not needed.
