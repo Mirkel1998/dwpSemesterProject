@@ -50,7 +50,8 @@ final class UserRepository
 
     public function topByXp(int $limit): array
     {
-        $stmt = $this->pdo->prepare('SELECT username, xp, level FROM users ORDER BY xp DESC, userID LIMIT ?');
+        $stmt = $this->pdo->prepare('SELECT username, xp, level, seats_booked, achievements_unlocked
+             FROM v_leaderboard ORDER BY xp DESC, userID LIMIT ?');
         $stmt->bindValue(1, $limit, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll();

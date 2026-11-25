@@ -38,6 +38,18 @@ To enable contact-message storage in an existing database, run:
 /Applications/XAMPP/bin/php db/migrations/migrate_contact_messages.php
 ```
 
+The database views live in `db/views/` and the triggers in `db/triggers/` (one PHP file
+per object, named after it). Install or refresh all of them with:
+
+```sh
+/Applications/XAMPP/bin/php db/migrations/migrate_views_triggers.php
+```
+
+Views: `v_leaderboard`, `v_showtime_availability`, `v_booking_details` (used by the
+repositories). Triggers: `trg_bookings_award_seat_xp` (10 XP + `xp_log` row per booked seat),
+`trg_users_welcome_achievement` (unlocks WELCOME for every new user), and
+`trg_bookings_validate_seat` (rejects seats outside the theater layout).
+
 Test/demo data lives in `db/seeds/`. Run the seeders from the project root:
 
 ```sh

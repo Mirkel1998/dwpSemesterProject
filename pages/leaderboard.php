@@ -18,6 +18,7 @@ require dirname(__DIR__) . '/includes/header.php';
             <td><?= e($row['username']) ?></td>
             <td>LV <?= (int) $row['level'] ?> <span class="muted"><?= e(LevelRules::title((int) $row['level'])) ?></span></td>
             <td><?= (int) $row['xp'] ?> XP</td>
+            <td class="muted"><?= (int) $row['seats_booked'] ?> seats &bull; <?= (int) $row['achievements_unlocked'] ?> badges</td>
         </tr>
     <?php endforeach; ?>
     </table>

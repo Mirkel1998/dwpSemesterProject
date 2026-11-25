@@ -56,9 +56,10 @@ final class Gamification
 
     public function onRegister(int $userId): void
     {
-        // A new account gets a welcome award, the welcome achievement, and login rewards.
+        // A new account gets a welcome award and login rewards. The WELCOME achievement
+        // itself is unlocked by the trg_users_welcome_achievement database trigger.
         $this->award($userId, 50, 'Welcome bonus');
-        $this->unlock($userId, 'WELCOME');
+        $this->flash->add('achievement', 'ACHIEVEMENT UNLOCKED: Player One');
         $this->onLogin($userId);
     }
 
@@ -88,8 +89,10 @@ final class Gamification
 
     public function onBooking(int $userId, int $seatCount, string $startsAt): void
     {
-        // Reward the booking and unlock any milestones it satisfies.
-        $this->award($userId, 50 + 10 * $seatCount, "Booked $seatCount seat(s)");
+        // The 10 XP per seat is added by the trg_bookings_award_seat_xp trigger when the
+        // seats are inserted; here we add the flat bonus and unlock any milestones.
+        $this->flash->add('xp', '+' . (10 * $seatCount) . " XP: Booked $seatCount seat(s)");
+        $this->award($userId, 50, 'Booking bonus');
 
         $stmt = $this->pdo->prepare('SELECT COUNT(DISTINCT showtimeID) FROM bookings WHERE userID = ?');
         $stmt->execute([$userId]);

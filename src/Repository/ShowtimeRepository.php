@@ -27,12 +27,10 @@ final class ShowtimeRepository
     public function upcomingForMovie(int $movieId): array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT s.showtimeID, s.starts_at, s.price, t.name, t.city,
-                    t.seat_rows * t.seats_per_row AS capacity,
-                    (SELECT COUNT(*) FROM bookings b WHERE b.showtimeID = s.showtimeID) AS taken
-             FROM showtimes s JOIN theaters t ON t.theaterID = s.theaterID
-             WHERE s.movieID = ? AND s.starts_at > NOW()
-             ORDER BY s.starts_at'
+            'SELECT showtimeID, starts_at, price, theater_name AS name, city, capacity, seats_taken AS taken
+             FROM v_showtime_availability
+             WHERE movieID = ? AND starts_at > NOW()
+             ORDER BY starts_at'
         );
         $stmt->execute([$movieId]);
         return $stmt->fetchAll();
@@ -42,17 +40,11 @@ final class ShowtimeRepository
     public function inRange(string $from, string $to): array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT s.showtimeID, s.movieID, s.theaterID, s.starts_at, s.price,
-                    m.title, t.name AS theater_name, t.city,
-                    COUNT(b.bookingID) AS booked_seats
-             FROM showtimes s
-             JOIN movies m ON m.movieID = s.movieID
-             JOIN theaters t ON t.theaterID = s.theaterID
-             LEFT JOIN bookings b ON b.showtimeID = s.showtimeID
-             WHERE s.starts_at >= ? AND s.starts_at < ?
-             GROUP BY s.showtimeID, s.movieID, s.theaterID, s.starts_at, s.price,
-                      m.title, t.name, t.city
-             ORDER BY s.starts_at, t.name, m.title'
+            'SELECT showtimeID, movieID, theaterID, starts_at, price, title, theater_name, city,
+                    seats_taken AS booked_seats
+             FROM v_showtime_availability
+             WHERE starts_at >= ? AND starts_at < ?
+             ORDER BY starts_at, theater_name, title'
         );
         $stmt->execute([$from, $to]);
         return $stmt->fetchAll();

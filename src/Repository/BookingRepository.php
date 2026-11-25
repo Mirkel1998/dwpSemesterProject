@@ -14,14 +14,11 @@ final class BookingRepository
     public function forUser(int $userId): array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT b.bookingID, m.title, s.starts_at, s.showtimeID, t.name, t.city, b.seat_row, b.seat_number,
-                    b.price_paid, b.created_at, b.booking_ref
-             FROM bookings b
-             JOIN showtimes s ON s.showtimeID = b.showtimeID
-             JOIN movies m ON m.movieID = s.movieID
-             JOIN theaters t ON t.theaterID = s.theaterID
-             WHERE b.userID = ?
-             ORDER BY b.created_at DESC, b.bookingID DESC'
+            'SELECT bookingID, title, starts_at, showtimeID, theater_name AS name, city, seat_row, seat_number,
+                    price_paid, created_at, booking_ref
+             FROM v_booking_details
+             WHERE userID = ?
+             ORDER BY created_at DESC, bookingID DESC'
         );
         $stmt->execute([$userId]);
         return $stmt->fetchAll();
@@ -31,12 +28,9 @@ final class BookingRepository
     public function findTicket(int $bookingId, int $userId): ?array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT b.bookingID, b.booking_ref, b.showtimeID, m.title, s.starts_at, t.name, t.city
-             FROM bookings b
-             JOIN showtimes s ON s.showtimeID = b.showtimeID
-             JOIN movies m ON m.movieID = s.movieID
-             JOIN theaters t ON t.theaterID = s.theaterID
-             WHERE b.bookingID = ? AND b.userID = ?'
+            'SELECT bookingID, booking_ref, showtimeID, title, starts_at, theater_name AS name, city
+             FROM v_booking_details
+             WHERE bookingID = ? AND userID = ?'
         );
         $stmt->execute([$bookingId, $userId]);
         return $stmt->fetch() ?: null;
