@@ -170,6 +170,16 @@ CREATE TABLE `contact_messages` (
    FOREIGN KEY (userID) REFERENCES `users`(userID) ON DELETE SET NULL
 );
 
+-- Optional news module: posts created in admin_news.php and shown on the home page.
+CREATE TABLE `news_posts` (
+   newsID INT not null auto_increment primary key,
+   title VARCHAR(150) not null,
+   body TEXT not null,
+   image_path VARCHAR(100) NULL,
+   created_at TIMESTAMP not null default CURRENT_TIMESTAMP,
+   KEY news_posts_created (created_at)
+);
+
 CREATE TABLE `theaters` (
    theaterID INT not null auto_increment primary key,
    name VARCHAR(100) not null,

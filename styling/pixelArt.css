@@ -948,7 +948,12 @@ a.cinema-ticket { color: inherit; text-decoration: none; }
 .featured-film-link { margin-top: 4px; color: #ffc0df; font-size: 16px; }
 
 .home-genres,
-.home-picks { margin: 0 4px 42px; }
+.home-picks,
+.home-news { margin: 0 4px 42px; }
+
+.home-news-card { width: 100%; min-height: 0; }
+.home-news-image { display: block; align-self: stretch; width: 100%; aspect-ratio: 21 / 9; max-height: 240px; margin: 0 0 12px; object-fit: cover; border-radius: 16px; }
+.news-admin-thumb { display: block; width: 64px; height: 44px; object-fit: cover; border-radius: 8px; }
 
 .home-section-heading {
     display: flex;

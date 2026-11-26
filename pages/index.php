@@ -47,6 +47,25 @@ require dirname(__DIR__) . '/includes/header.php';
     </div>
 </section>
 
+<?php if ($newsPost): ?>
+<section class="home-news" aria-labelledby="home-news-title">
+    <div class="home-section-heading">
+        <div>
+            <p class="eyebrow">FROM THE CINEMA</p>
+            <h2 id="home-news-title">LATEST NEWS</h2>
+        </div>
+    </div>
+    <article class="news-story home-news-card">
+        <?php if ($newsPost['image_path']): ?>
+        <img class="home-news-image" src="../assets/uploads/news/<?= e($newsPost['image_path']) ?>" alt="">
+        <?php endif; ?>
+        <div class="news-story-meta"><span><?= e(substr((string) $newsPost['created_at'], 0, 10)) ?></span></div>
+        <h3><?= e($newsPost['title']) ?></h3>
+        <p><?= nl2br(e($newsPost['body'])) ?></p>
+    </article>
+</section>
+<?php endif; ?>
+
 <section class="home-genres" aria-labelledby="home-genres-title">
     <div class="home-section-heading">
         <div>

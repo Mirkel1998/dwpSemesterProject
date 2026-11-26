@@ -11,11 +11,12 @@ use App\Core\Url;
 use App\Repository\MovieRepository;
 use App\Repository\ShowtimeRepository;
 use App\Repository\UserRepository;
+use App\Service\NewsService;
 use App\Service\ShowtimeService;
 use App\Service\UserAdminService;
 use DateTimeImmutable;
 
-// Admin-only pages: user management and the showtime calendar.
+// Admin-only pages: user management, the showtime calendar, and news posts.
 final class AdminController
 {
     public function __construct(
@@ -28,7 +29,8 @@ final class AdminController
         private UserAdminService $userAdmin,
         private MovieRepository $movies,
         private ShowtimeRepository $showtimes,
-        private ShowtimeService $showtimeService
+        private ShowtimeService $showtimeService,
+        private NewsService $newsService
     ) {
     }
 
@@ -150,6 +152,40 @@ final class AdminController
             'movieHue' => static fn (int $movieId): int => ($movieId * 67) % 360,
             'timePresets' => ['12:00', '15:00', '18:00', '21:00'],
             'monthNames' => [1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        ];
+    }
+
+    // News posts shown on the home page; POST creates a post or deletes one.
+    public function news(): array
+    {
+        $this->auth->requireAdmin();
+
+        $form = ['title' => '', 'body' => ''];
+        $errors = [];
+
+        if ($this->request->isPost()) {
+            $this->csrf->check();
+
+            if ($this->request->post('action') === 'delete') {
+                $error = $this->newsService->delete($this->request->postInt('newsID'));
+                $error ? $this->flash->add('error', $error) : $this->flash->add('success', 'News post deleted.');
+                $this->response->redirect(Url::page('admin_news'));
+            }
+
+            $form['title'] = trim($this->request->post('title'));
+            $form['body'] = trim($this->request->post('body'));
+            $errors = $this->newsService->create($form['title'], $form['body'], $this->request->file('image'));
+            if (!$errors) {
+                $this->flash->add('success', 'News post published on the home page.');
+                $this->response->redirect(Url::page('admin_news'));
+            }
+        }
+
+        return [
+            'pageTitle' => 'Manage news',
+            'form' => $form,
+            'errors' => $errors,
+            'posts' => $this->newsService->latest(50),
         ];
     }
 }

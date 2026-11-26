@@ -39,6 +39,13 @@ final class Request
         return $_POST[$key] ?? null;
     }
 
+    // Uploaded file entry from $_FILES, or null when the field is missing.
+    public function file(string $key): ?array
+    {
+        $file = $_FILES[$key] ?? null;
+        return is_array($file) && !is_array($file['error'] ?? null) ? $file : null;
+    }
+
     private function toInt(int|false|null $value): ?int
     {
         return $value === false ? null : $value;

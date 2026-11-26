@@ -7,6 +7,7 @@ use App\Core\Response;
 use App\Repository\MovieRepository;
 use App\Repository\ShowtimeRepository;
 use App\Service\CatalogService;
+use App\Service\NewsService;
 
 // Public movie pages: landing page, catalogue, and movie details.
 final class HomeController
@@ -16,7 +17,8 @@ final class HomeController
         private Response $response,
         private CatalogService $catalog,
         private MovieRepository $movies,
-        private ShowtimeRepository $showtimes
+        private ShowtimeRepository $showtimes,
+        private NewsService $news
     ) {
     }
 
@@ -42,6 +44,7 @@ final class HomeController
             'homePicks' => $homePicks,
             'homeGenres' => $homeGenres,
             'genreIcons' => $genreIcons,
+            'newsPost' => $this->news->latest(1)[0] ?? null,
         ];
     }
 

@@ -38,6 +38,14 @@ To enable contact-message storage in an existing database, run:
 /Applications/XAMPP/bin/php db/migrations/migrate_contact_messages.php
 ```
 
+To enable admin-managed news (Admin → Manage news, shown on the home page), run:
+
+```sh
+/Applications/XAMPP/bin/php db/migrations/migrate_news_posts.php
+```
+
+Uploaded news images are stored in `assets/uploads/news/`, which must be writable by the web server.
+
 The database views live in `db/views/` and the triggers in `db/triggers/` (one PHP file
 per object, named after it). Install or refresh all of them with:
 
