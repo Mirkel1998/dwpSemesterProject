@@ -3,6 +3,8 @@
 // This fills the `showtimes` table so movie pages have something to show
 // and the booking flow has real showtimes to book seats against.
 // Run with: /Applications/XAMPP/bin/php db/seeds/seed_showtimes.php
+// This seedshowtime only works on my real DB setup and may not work on simply. 
+// running it on a different environment without the same schema and data.
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') {
