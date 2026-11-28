@@ -186,6 +186,9 @@ label {
     letter-spacing: .5px;
 }
 
+.captcha { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.captcha-img { border: 2px solid var(--panel-edge); border-radius: 6px; background: #eee8fa; }
+
 input, select {
     display: block;
     width: 100%;

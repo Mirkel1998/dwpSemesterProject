@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Core\Auth;
+use App\Core\Captcha;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\Request;
@@ -25,6 +26,7 @@ final class ContactController
         private Response $response,
         private Session $session,
         private Csrf $csrf,
+        private Captcha $captcha,
         private Flash $flash,
         private Auth $auth,
         private ContactService $contact,
@@ -60,7 +62,9 @@ final class ContactController
             ));
             sort($timestamps, SORT_NUMERIC);
 
-            if (count($timestamps) >= self::RATE_LIMIT_MAX) {
+            if (!$this->captcha->check($this->request->post('captcha'))) {
+                $errors[] = 'Wrong captcha. Try the new image.';
+            } elseif (count($timestamps) >= self::RATE_LIMIT_MAX) {
                 $minutes = max(1, (int) ceil(
                     ($timestamps[0] + self::RATE_LIMIT_WINDOW_SECONDS - $now) / 60
                 ));

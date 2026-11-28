@@ -21,6 +21,7 @@ require dirname(__DIR__) . '/includes/header.php';
         <label>Email <input type="email" name="email" value="<?= e($form['email']) ?>" required maxlength="255"></label>
         <label>Subject <input name="subject" value="<?= e($form['subject']) ?>" required maxlength="150"></label>
         <label>Message <textarea name="message" required minlength="10" maxlength="5000" rows="7"><?= e($form['message']) ?></textarea></label>
+        <?= $captcha->field() ?>
         <button class="btn" type="submit">Send message</button>
     </form>
 </section>
