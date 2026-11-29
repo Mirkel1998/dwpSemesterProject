@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Core\Auth;
-use App\Core\Captcha;
 use App\Core\Csrf;
 use App\Core\Request;
 use App\Core\Response;
@@ -17,7 +16,6 @@ final class AuthController
         private Request $request,
         private Response $response,
         private Csrf $csrf,
-        private Captcha $captcha,
         private Auth $auth,
         private AuthService $authService
     ) {
@@ -33,13 +31,10 @@ final class AuthController
             $this->csrf->check();
             $username = trim($this->request->post('username'));
 
-            if (!$this->captcha->check($this->request->post('captcha'))) {
-                $errors[] = 'Wrong captcha. Try the new image.';
-            } elseif ($this->authService->login($username, $this->request->post('password'))) {
+            if ($this->authService->login($username, $this->request->post('password'))) {
                 $this->response->redirect(Url::page('index'));
-            } else {
-                $errors[] = 'Wrong username or password.';
             }
+            $errors[] = 'Wrong username or password.';
         }
 
         return ['pageTitle' => 'Login', 'errors' => $errors, 'username' => $username];
@@ -56,11 +51,7 @@ final class AuthController
             $username = trim($this->request->post('username'));
             $email = trim($this->request->post('email'));
 
-            if (!$this->captcha->check($this->request->post('captcha'))) {
-                $errors[] = 'Wrong captcha. Try the new image.';
-            } else {
-                $errors = $this->authService->register($username, $email, $this->request->post('password'));
-            }
+            $errors = $this->authService->register($username, $email, $this->request->post('password'));
             if (!$errors) {
                 $this->response->redirect(Url::page('index'));
             }

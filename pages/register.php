@@ -15,7 +15,6 @@ require dirname(__DIR__) . '/includes/header.php';
     <label>Username <input name="username" value="<?= e($username) ?>" required maxlength="20"></label>
     <label>Email <input type="email" name="email" value="<?= e($email) ?>" required></label>
     <label>Password <input type="password" name="password" required minlength="8"></label>
-    <?= $captcha->field() ?>
     <button class="btn" type="submit">Create account</button>
 </form>
 <?php require dirname(__DIR__) . '/includes/footer.php'; ?>

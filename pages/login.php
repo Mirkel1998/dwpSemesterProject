@@ -14,7 +14,6 @@ require dirname(__DIR__) . '/includes/header.php';
     <?= $csrf->field() ?>
     <label>Username <input name="username" value="<?= e($username) ?>" required maxlength="20" autofocus></label>
     <label>Password <input type="password" name="password" required></label>
-    <?= $captcha->field() ?>
     <button class="btn" type="submit">Start</button>
     <p class="muted">New player? <a href="register.php">Create account</a></p>
 </form>

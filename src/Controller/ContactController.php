@@ -38,6 +38,7 @@ final class ContactController
     public function contact(): array
     {
         $user = $this->auth->user();
+        $needsCaptcha = !$user;
         $form = [
             'name' => $user['username'] ?? '',
             'email' => $user ? $this->users->emailOf((int) $user['userID']) : '',
@@ -62,7 +63,7 @@ final class ContactController
             ));
             sort($timestamps, SORT_NUMERIC);
 
-            if (!$this->captcha->check($this->request->post('captcha'))) {
+            if ($needsCaptcha && !$this->captcha->check($this->request->post('captcha'))) {
                 $errors[] = 'Wrong captcha. Try the new image.';
             } elseif (count($timestamps) >= self::RATE_LIMIT_MAX) {
                 $minutes = max(1, (int) ceil(
@@ -84,7 +85,7 @@ final class ContactController
             }
         }
 
-        return ['pageTitle' => 'Contact', 'form' => $form, 'errors' => $errors];
+        return ['pageTitle' => 'Contact', 'form' => $form, 'errors' => $errors, 'needsCaptcha' => !$user];
     }
 
     // Admin-only inbox; POST marks a message as read or new.
