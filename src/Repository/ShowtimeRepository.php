@@ -80,4 +80,15 @@ final class ShowtimeRepository
         $this->pdo->prepare('INSERT INTO showtimes (movieID, theaterID, starts_at, price) VALUES (?, ?, ?, ?)')
             ->execute([$movieId, $theaterId, $startsAt, $price]);
     }
+
+    // Removes showtimes that already started and have no bookings; booked ones stay
+    // because tickets and booking history depend on them. Returns the rows deleted.
+    public function deletePastUnbooked(): int
+    {
+        return $this->pdo->exec(
+            'DELETE FROM showtimes
+             WHERE starts_at < NOW()
+               AND NOT EXISTS (SELECT 1 FROM bookings b WHERE b.showtimeID = showtimes.showtimeID)'
+        );
+    }
 }

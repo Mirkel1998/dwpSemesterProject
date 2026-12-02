@@ -8,6 +8,7 @@ use App\Repository\MovieRepository;
 use App\Repository\ShowtimeRepository;
 use App\Service\CatalogService;
 use App\Service\NewsService;
+use App\Service\ShowtimeService;
 
 // Public movie pages: landing page, catalogue, and movie details.
 final class HomeController
@@ -18,13 +19,16 @@ final class HomeController
         private CatalogService $catalog,
         private MovieRepository $movies,
         private ShowtimeRepository $showtimes,
-        private NewsService $news
+        private NewsService $news,
+        private ShowtimeService $showtimeService
     ) {
     }
 
     // Cinema landing page with a featured film, genre shortcuts, and a few picks.
     public function index(): array
     {
+        $this->showtimeService->cleanupPastShowtimes();
+
         [$movies, $genres, $genreCounts] = $this->catalog->overview();
         $featuredMovie = $movies[0] ?? null;
         $homePicks = array_slice($movies, $featuredMovie ? 1 : 0, 4);
