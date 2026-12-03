@@ -31,4 +31,16 @@ final class ContactMessageRepository
              ORDER BY status = 'new' DESC, created_at DESC, contactID DESC"
         )->fetchAll();
     }
+
+    // Deletes messages an admin has marked as read that are older than the given days.
+    // Unread messages are never deleted. Returns the rows deleted.
+    public function deleteReadOlderThan(int $days): int
+    {
+        $stmt = $this->pdo->prepare(
+            "DELETE FROM contact_messages
+             WHERE status = 'read' AND created_at < DATE_SUB(NOW(), INTERVAL ? DAY)"
+        );
+        $stmt->execute([$days]);
+        return $stmt->rowCount();
+    }
 }

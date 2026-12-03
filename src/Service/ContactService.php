@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Core\ScheduledTask;
 use App\Repository\ContactMessageRepository;
 use PDOException;
 
@@ -9,9 +10,19 @@ use PDOException;
 final class ContactService
 {
     public const STATUSES = ['new', 'read'];
+    private const PURGE_AFTER_DAYS = 7;
 
-    public function __construct(private ContactMessageRepository $messages)
+    public function __construct(private ContactMessageRepository $messages, private ScheduledTask $tasks)
     {
+    }
+
+    // Automatic housekeeping: once a day, deletes messages an admin has read that are over a week old.
+    public function purgeReadMessages(): void
+    {
+        $this->tasks->runDaily(
+            'contact_purge',
+            fn () => $this->messages->deleteReadOlderThan(self::PURGE_AFTER_DAYS)
+        );
     }
 
     // Validate and store a message. Returns error messages; empty means sent.

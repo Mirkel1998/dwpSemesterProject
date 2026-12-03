@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Core\ScheduledTask;
 use App\Repository\ShowtimeRepository;
 use DateTimeImmutable;
 use PDOException;
@@ -9,29 +10,14 @@ use PDOException;
 // Admin scheduling rules and the month-calendar date maths for showtimes.
 final class ShowtimeService
 {
-    private const CLEANUP_INTERVAL = 86400;
-
-    public function __construct(private ShowtimeRepository $showtimes)
+    public function __construct(private ShowtimeRepository $showtimes, private ScheduledTask $tasks)
     {
     }
 
-    // Automatic housekeeping: deletes past, unbooked showtimes at most once a day.
-    // The marker file's modified time records the last run, so no extra table is needed.
-    // Failures are logged only, so a cleanup problem never breaks the page.
+    // Automatic housekeeping: deletes past, unbooked showtimes once a day.
     public function cleanupPastShowtimes(): void
     {
-        $marker = sys_get_temp_dir() . '/pixel_cinema_showtime_cleanup';
-        if (is_file($marker) && time() - (int) filemtime($marker) < self::CLEANUP_INTERVAL) {
-            return;
-        }
-
-        // Touch first so simultaneous requests don't all run the cleanup.
-        @touch($marker);
-        try {
-            $this->showtimes->deletePastUnbooked();
-        } catch (PDOException $ex) {
-            error_log($ex->getMessage());
-        }
+        $this->tasks->runDaily('showtime_cleanup', fn () => $this->showtimes->deletePastUnbooked());
     }
 
     // Strictly parse a date string; null when malformed or not a real date.
