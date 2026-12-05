@@ -239,6 +239,19 @@ CREATE TABLE `user_achievements` (
    FOREIGN KEY (achievementID) REFERENCES `achievements`(achievementID)
 );
 
+-- Weekly top XP earners, saved automatically once each Monday-Sunday week has finished.
+CREATE TABLE `weekly_leaderboard` (
+   snapshotID INT not null auto_increment primary key,
+   week_start DATE not null,
+   rank_position INT not null,
+   userID INT NULL,
+   username VARCHAR(20) not null,
+   xp_earned INT not null,
+   created_at TIMESTAMP not null default CURRENT_TIMESTAMP,
+   UNIQUE KEY one_rank_per_week (week_start, rank_position),
+   FOREIGN KEY (userID) REFERENCES `users`(userID) ON DELETE SET NULL
+);
+
 -- Sample theaters and future showings used by the cinema pages.
 INSERT INTO `theaters` (name, city, seat_rows, seats_per_row) VALUES
    ('Pixel Palace', 'Copenhagen', 6, 10),

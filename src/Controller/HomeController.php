@@ -8,6 +8,7 @@ use App\Repository\MovieRepository;
 use App\Repository\ShowtimeRepository;
 use App\Service\CatalogService;
 use App\Service\ContactService;
+use App\Service\LeaderboardService;
 use App\Service\NewsService;
 use App\Service\ShowtimeService;
 
@@ -22,7 +23,8 @@ final class HomeController
         private ShowtimeRepository $showtimes,
         private NewsService $news,
         private ShowtimeService $showtimeService,
-        private ContactService $contactService
+        private ContactService $contactService,
+        private LeaderboardService $leaderboardService
     ) {
     }
 
@@ -31,6 +33,7 @@ final class HomeController
     {
         $this->showtimeService->cleanupPastShowtimes();
         $this->contactService->purgeReadMessages();
+        $this->leaderboardService->snapshotLastWeek();
 
         [$movies, $genres, $genreCounts] = $this->catalog->overview();
         $featuredMovie = $movies[0] ?? null;
