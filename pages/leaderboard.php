@@ -23,20 +23,4 @@ require dirname(__DIR__) . '/includes/header.php';
     <?php endforeach; ?>
     </table>
 </section>
-<?php if ($weekly): ?>
-<?php $weekEnd = date('j M', strtotime($weekStart . ' +6 days')); ?>
-<h2>LAST WEEK'S CHAMPIONS</h2>
-<p class="muted"><?= e(date('j M', strtotime($weekStart))) ?> &ndash; <?= e($weekEnd) ?> &bull; XP earned that week</p>
-<section class="panel">
-    <table>
-    <?php foreach ($weekly as $row): ?>
-        <tr>
-            <td><?= (int) $row['rank_position'] ?>.</td>
-            <td><?= e($row['username']) ?></td>
-            <td>+<?= (int) $row['xp_earned'] ?> XP</td>
-        </tr>
-    <?php endforeach; ?>
-    </table>
-</section>
-<?php endif; ?>
 <?php require dirname(__DIR__) . '/includes/footer.php'; ?>

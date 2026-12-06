@@ -9,10 +9,8 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Url;
 use App\Repository\BookingRepository;
-use App\Repository\LeaderboardRepository;
 use App\Repository\ProgressRepository;
 use App\Repository\UserRepository;
-use App\Service\LeaderboardService;
 use App\Service\LevelRules;
 use App\Service\ProfileService;
 
@@ -28,9 +26,7 @@ final class ProfileController
         private ProfileService $profile,
         private UserRepository $users,
         private BookingRepository $bookings,
-        private ProgressRepository $progress,
-        private LeaderboardRepository $weeklyBoard,
-        private LeaderboardService $leaderboardService
+        private ProgressRepository $progress
     ) {
     }
 
@@ -83,17 +79,8 @@ final class ProfileController
     }
 
     // The ten users with the most XP; user ID breaks ties consistently.
-    // Also returns last week's saved top XP earners.
     public function leaderboard(): array
     {
-        $this->leaderboardService->snapshotLastWeek();
-        [$weekStart, $weekly] = $this->weeklyBoard->latestSnapshot();
-
-        return [
-            'pageTitle' => 'Ranks',
-            'top' => $this->users->topByXp(10),
-            'weekStart' => $weekStart,
-            'weekly' => $weekly,
-        ];
+        return ['pageTitle' => 'Ranks', 'top' => $this->users->topByXp(10)];
     }
 }
