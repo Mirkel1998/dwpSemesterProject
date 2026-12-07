@@ -29,16 +29,16 @@ final class ContactService
     public function submit(?int $userId, array $form): array
     {
         $errors = [];
-        if (strlen($form['name']) < 2 || strlen($form['name']) > 100) {
+        if (mb_strlen($form['name']) < 2 || mb_strlen($form['name']) > 100) {
             $errors[] = 'Enter a name between 2 and 100 characters.';
         }
-        if (!filter_var($form['email'], FILTER_VALIDATE_EMAIL) || strlen($form['email']) > 255) {
+        if (!filter_var($form['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($form['email']) > 255) {
             $errors[] = 'Enter a valid email address.';
         }
-        if (strlen($form['subject']) < 3 || strlen($form['subject']) > 150) {
+        if (mb_strlen($form['subject']) < 3 || mb_strlen($form['subject']) > 150) {
             $errors[] = 'Enter a subject between 3 and 150 characters.';
         }
-        if (strlen($form['message']) < 10 || strlen($form['message']) > 5000) {
+        if (mb_strlen($form['message']) < 10 || mb_strlen($form['message']) > 5000) {
             $errors[] = 'Your message must be between 10 and 5000 characters.';
         }
         if ($errors) {

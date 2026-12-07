@@ -40,8 +40,10 @@ final class AuthService
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255) {
             $errors[] = 'Enter a valid email.';
         }
-        if (strlen($password) < 8) {
-            $errors[] = 'Password must be at least 8 characters.';
+        if (strlen($password) < 8 || strlen($password) > 72) {
+            $errors[] = 'Password must be between 8 and 72 characters.';
+        } elseif (strcasecmp($password, $username) === 0) {
+            $errors[] = 'Password must not be the same as your username.';
         }
         if ($errors) {
             return $errors;

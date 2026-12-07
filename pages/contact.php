@@ -17,9 +17,9 @@ require dirname(__DIR__) . '/includes/header.php';
     <?php foreach ($errors as $error): ?><div class="flash error"><?= e($error) ?></div><?php endforeach; ?>
     <form method="post" class="panel narrow contact-form">
         <?= $csrf->field() ?>
-        <label>Your name <input name="name" value="<?= e($form['name']) ?>" required maxlength="100"></label>
-        <label>Email <input type="email" name="email" value="<?= e($form['email']) ?>" required maxlength="255"></label>
-        <label>Subject <input name="subject" value="<?= e($form['subject']) ?>" required maxlength="150"></label>
+        <label>Your name <input name="name" value="<?= e($form['name']) ?>" required minlength="2" maxlength="100" autocomplete="name"></label>
+        <label>Email <input type="email" name="email" value="<?= e($form['email']) ?>" required maxlength="255" autocomplete="email"></label>
+        <label>Subject <input name="subject" value="<?= e($form['subject']) ?>" required minlength="3" maxlength="150"></label>
         <label>Message <textarea name="message" required minlength="10" maxlength="5000" rows="7"><?= e($form['message']) ?></textarea></label>
         <?php if ($needsCaptcha): ?><?= $captcha->field() ?><?php endif; ?>
         <button class="btn" type="submit">Send message</button>
