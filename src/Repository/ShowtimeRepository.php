@@ -36,6 +36,17 @@ final class ShowtimeRepository
         return $stmt->fetchAll();
     }
 
+    // Showtimes that start later today, with seats left, for the front page.
+    public function upcomingToday(): array
+    {
+        return $this->pdo->query(
+            'SELECT showtimeID, movieID, title, theater_name, city, starts_at, price, seats_left
+             FROM v_showtime_availability
+             WHERE starts_at > NOW() AND starts_at < CURDATE() + INTERVAL 1 DAY
+             ORDER BY starts_at, theater_name'
+        )->fetchAll();
+    }
+
     // Showtimes in [from, to) with booked-seat counts, for the admin calendar.
     public function inRange(string $from, string $to): array
     {

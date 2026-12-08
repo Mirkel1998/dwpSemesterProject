@@ -26,7 +26,7 @@ final class HomeController
     ) {
     }
 
-    // Cinema landing page with a featured film, genre shortcuts, and a few picks.
+    // Cinema landing page with a featured film, today's showings, news, genre shortcuts, and a few picks.
     public function index(): array
     {
         $this->showtimeService->cleanupPastShowtimes();
@@ -51,6 +51,7 @@ final class HomeController
             'homePicks' => $homePicks,
             'homeGenres' => $homeGenres,
             'genreIcons' => $genreIcons,
+            'todayShowings' => $this->showtimes->upcomingToday(),
             'newsPost' => $this->news->latest(1)[0] ?? null,
         ];
     }

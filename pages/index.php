@@ -47,6 +47,40 @@ require dirname(__DIR__) . '/includes/header.php';
     </div>
 </section>
 
+<section class="home-today" aria-labelledby="home-today-title">
+    <div class="home-section-heading">
+        <div>
+            <p class="eyebrow"><?= e(date('l j F')) ?></p>
+            <h2 id="home-today-title">TODAY'S SHOWINGS</h2>
+        </div>
+        <a href="movies.php">All movies <span aria-hidden="true">→</span></a>
+    </div>
+    <?php if ($todayShowings): ?>
+    <div class="today-carousel" data-carousel>
+        <button class="carousel-btn" type="button" data-carousel-prev aria-label="Previous showings" hidden>&#8592;</button>
+        <ul class="today-track" data-carousel-track tabindex="0" aria-label="Today's showings">
+            <?php foreach ($todayShowings as $show): ?>
+            <li class="today-card">
+                <span class="today-time"><?= e(date('H:i', strtotime($show['starts_at']))) ?></span>
+                <a class="today-title" href="movie.php?id=<?= (int) $show['movieID'] ?>"><?= e($show['title']) ?></a>
+                <span class="muted"><?= e($show['theater_name']) ?>, <?= e($show['city']) ?></span>
+                <span class="muted"><?= (int) $show['price'] ?> kr</span>
+                <?php if ((int) $show['seats_left'] > 0): ?>
+                <a class="btn" href="book.php?showtime=<?= (int) $show['showtimeID'] ?>">Book (<?= (int) $show['seats_left'] ?> left)</a>
+                <?php else: ?>
+                <span class="muted">Sold out</span>
+                <?php endif; ?>
+            </li>
+            <?php endforeach; ?>
+        </ul>
+        <button class="carousel-btn" type="button" data-carousel-next aria-label="Next showings" hidden>&#8594;</button>
+    </div>
+    <script src="../styling/carousel.js" defer></script>
+    <?php else: ?>
+    <p class="muted">No more showings today. Browse the movies to book another day.</p>
+    <?php endif; ?>
+</section>
+
 <?php if ($newsPost): ?>
 <section class="home-news" aria-labelledby="home-news-title">
     <div class="home-section-heading">
