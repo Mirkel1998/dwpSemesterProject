@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Core\Request;
 use App\Core\Response;
+use App\Repository\CompanyRepository;
 use App\Repository\MovieRepository;
 use App\Repository\ShowtimeRepository;
 use App\Service\CatalogService;
@@ -22,11 +23,12 @@ final class HomeController
         private ShowtimeRepository $showtimes,
         private NewsService $news,
         private ShowtimeService $showtimeService,
-        private ContactService $contactService
+        private ContactService $contactService,
+        private CompanyRepository $company
     ) {
     }
 
-    // Cinema landing page with a featured film, today's showings, news, genre shortcuts, and a few picks.
+    // Cinema landing page with a featured film, today's showings, news, the company presentation, genre shortcuts, and a few picks.
     public function index(): array
     {
         $this->showtimeService->cleanupPastShowtimes();
@@ -52,6 +54,8 @@ final class HomeController
             'homeGenres' => $homeGenres,
             'genreIcons' => $genreIcons,
             'todayShowings' => $this->showtimes->upcomingToday(),
+            'company' => $this->company->info(),
+            'theaters' => $this->company->theaters(),
             'newsPost' => $this->news->latest(1)[0] ?? null,
         ];
     }

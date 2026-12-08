@@ -953,7 +953,8 @@ a.cinema-ticket { color: inherit; text-decoration: none; }
 .home-genres,
 .home-picks,
 .home-news,
-.home-today { margin: 0 4px 42px; }
+.home-today,
+.home-about { margin: 0 4px 42px; }
 
 .home-news-card { width: 100%; min-height: 0; }
 .home-news-image { display: block; align-self: stretch; width: 100%; aspect-ratio: 21 / 9; max-height: 240px; margin: 0 0 12px; object-fit: cover; border-radius: 16px; }
@@ -1573,3 +1574,7 @@ td { transition: background-color var(--motion-time) ease; }
 .carousel-btn:hover:not(:disabled) { color: #16133f; background: #ffc0df; }
 .carousel-btn:disabled { opacity: .35; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .today-track { scroll-behavior: auto; } }
+
+.about-panel h3 { margin: 0 0 10px; color: #ffc0df; }
+.about-panel p { max-width: 70ch; }
+.about-theaters { list-style: none; margin: 14px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }

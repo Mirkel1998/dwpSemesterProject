@@ -137,4 +137,26 @@ require dirname(__DIR__) . '/includes/header.php';
         <p class="muted">The programme is being updated. Check back soon.</p>
     <?php endif; ?>
 </section>
+<?php if ($company): ?>
+<section class="home-about" aria-labelledby="home-about-title">
+    <div class="home-section-heading">
+        <div>
+            <p class="eyebrow">ABOUT US</p>
+            <h2 id="home-about-title"><?= e(strtoupper($company['name'])) ?></h2>
+        </div>
+    </div>
+    <div class="panel about-panel">
+        <h3><?= e($company['tagline']) ?></h3>
+        <p><?= nl2br(e($company['about'])) ?></p>
+        <?php if ($theaters): ?>
+        <ul class="about-theaters" aria-label="Our theaters">
+            <?php foreach ($theaters as $theater): ?>
+            <li><strong><?= e($theater['name']) ?></strong>, <?= e($theater['city']) ?> <span class="muted">&bull; <?= (int) $theater['seats'] ?> seats</span></li>
+            <?php endforeach; ?>
+        </ul>
+        <?php endif; ?>
+        <p class="muted">Open <?= e($company['opening_hours']) ?> &bull; <a href="mailto:<?= e($company['email']) ?>"><?= e($company['email']) ?></a></p>
+    </div>
+</section>
+<?php endif; ?>
 <?php require dirname(__DIR__) . '/includes/footer.php'; ?>

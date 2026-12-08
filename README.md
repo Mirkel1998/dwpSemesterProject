@@ -44,6 +44,15 @@ To enable admin-managed news (Admin → Manage news, shown on the home page), ru
 /Applications/XAMPP/bin/php db/migrations/migrate_news_posts.php
 ```
 
+To enable the database-driven company presentation on the home page (the "About us" section,
+which also lists the `theaters` table), run:
+
+```sh
+/Applications/XAMPP/bin/php db/migrations/migrate_company_info.php
+```
+
+The text lives in the single `company_info` row; change it with SQL. If the table is missing, the section is hidden.
+
 Uploaded news images are stored in `assets/uploads/news/`, which must be writable by the web server.
 
 The database views live in `db/views/` and the triggers in `db/triggers/` (one PHP file
