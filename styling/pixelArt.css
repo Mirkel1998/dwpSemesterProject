@@ -1578,3 +1578,8 @@ td { transition: background-color var(--motion-time) ease; }
 .about-panel h3 { margin: 0 0 10px; color: #ffc0df; }
 .about-panel p { max-width: 70ch; }
 .about-theaters { list-style: none; margin: 14px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+
+.genre-checks { margin: 0 0 14px; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.genre-checks legend { padding: 0; margin-bottom: 8px; color: var(--muted); font-size: 17px; text-transform: uppercase; }
+.genre-checks label { display: flex; align-items: center; gap: 6px; }
+.genre-checks input { display: inline-block; width: auto; margin: 0; }

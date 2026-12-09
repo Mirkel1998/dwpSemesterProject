@@ -155,7 +155,12 @@ require dirname(__DIR__) . '/includes/header.php';
             <?php endforeach; ?>
         </ul>
         <?php endif; ?>
-        <p class="muted">Open <?= e($company['opening_hours']) ?> &bull; <a href="mailto:<?= e($company['email']) ?>"><?= e($company['email']) ?></a></p>
+        <p class="muted">Open <?= e($company['opening_hours']) ?></p>
+        <p class="muted">
+            <?php if ($company['address']): ?><?= e($company['address']) ?> &bull; <?php endif; ?>
+            <?php if ($company['phone']): ?><?= e($company['phone']) ?> &bull; <?php endif; ?>
+            <a href="mailto:<?= e($company['email']) ?>"><?= e($company['email']) ?></a>
+        </p>
     </div>
 </section>
 <?php endif; ?>

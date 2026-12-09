@@ -51,7 +51,7 @@ which also lists the `theaters` table), run:
 /Applications/XAMPP/bin/php db/migrations/migrate_company_info.php
 ```
 
-The text lives in the single `company_info` row; change it with SQL. If the table is missing, the section is hidden.
+The text lives in the single `company_info` row and is edited in Admin → Company info (description, opening hours, email, phone, address). Re-run the migration after updating to add the phone and address columns. If the table is missing, the section is hidden.
 
 Uploaded news images are stored in `assets/uploads/news/`, which must be writable by the web server.
 

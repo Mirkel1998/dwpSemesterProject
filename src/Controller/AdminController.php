@@ -8,15 +8,19 @@ use App\Core\Flash;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Url;
+use App\Repository\MovieAdminRepository;
+use App\Repository\MovieCatalogRepository;
 use App\Repository\MovieRepository;
 use App\Repository\ShowtimeRepository;
 use App\Repository\UserRepository;
+use App\Service\CompanyService;
+use App\Service\MovieAdminService;
 use App\Service\NewsService;
 use App\Service\ShowtimeService;
 use App\Service\UserAdminService;
 use DateTimeImmutable;
 
-// Admin-only pages: user management, the showtime calendar, and news posts.
+// Admin-only pages: user management, the showtime calendar, news posts, company information, and movies.
 final class AdminController
 {
     public function __construct(
@@ -30,7 +34,11 @@ final class AdminController
         private MovieRepository $movies,
         private ShowtimeRepository $showtimes,
         private ShowtimeService $showtimeService,
-        private NewsService $newsService
+        private NewsService $newsService,
+        private CompanyService $companyService,
+        private MovieAdminService $movieAdmin,
+        private MovieAdminRepository $movieAdminRepo,
+        private MovieCatalogRepository $catalog
     ) {
     }
 
@@ -186,6 +194,95 @@ final class AdminController
             'form' => $form,
             'errors' => $errors,
             'posts' => $this->newsService->latest(50),
+        ];
+    }
+
+    // Edit the company presentation shown on the home page.
+    public function company(): array
+    {
+        $this->auth->requireAdmin();
+
+        $saved = $this->companyService->info();
+        $form = $saved ?? array_fill_keys(CompanyService::FIELDS, '');
+        $errors = [];
+
+        if ($this->request->isPost()) {
+            $this->csrf->check();
+            foreach (CompanyService::FIELDS as $field) {
+                $form[$field] = trim($this->request->post($field));
+            }
+            $errors = $saved === null
+                ? ['Company storage is missing. Run db/migrations/migrate_company_info.php first.']
+                : $this->companyService->save($form);
+            if (!$errors) {
+                $this->flash->add('success', 'Company information saved.');
+                $this->response->redirect(Url::page('admin_company'));
+            }
+        }
+
+        return ['pageTitle' => 'Company info', 'form' => $form, 'errors' => $errors];
+    }
+
+    // Movie list; POST deletes the submitted movie.
+    public function movies(): array
+    {
+        $this->auth->requireAdmin();
+
+        if ($this->request->isPost()) {
+            $this->csrf->check();
+            $error = $this->movieAdmin->delete($this->request->postInt('movieID'));
+            $error ? $this->flash->add('error', $error) : $this->flash->add('success', 'Movie deleted.');
+            $this->response->redirect(Url::page('admin_movies'));
+        }
+
+        return ['pageTitle' => 'Manage movies', 'movies' => $this->catalog->movies()];
+    }
+
+    // Create a movie, or edit one when an ID is supplied.
+    public function editMovie(): array
+    {
+        $this->auth->requireAdmin();
+
+        $id = $this->request->queryInt('id') ?: $this->request->postInt('id');
+        $editing = null;
+        if ($id) {
+            $editing = $this->movieAdminRepo->find($id);
+            if (!$editing) {
+                $this->response->notFound('Movie not found.');
+            }
+        }
+
+        $form = [
+            'title' => $editing['title'] ?? '',
+            'release_date' => $editing['release_date'] ?? '',
+            'rating' => $editing && $editing['rating'] !== null ? (string) $editing['rating'] : '',
+            'genres' => $editing ? $this->movieAdminRepo->genreIds($id) : [],
+        ];
+        $errors = [];
+
+        if ($this->request->isPost()) {
+            $this->csrf->check();
+            $form['title'] = trim($this->request->post('title'));
+            $form['release_date'] = trim($this->request->post('release_date'));
+            $form['rating'] = trim($this->request->post('rating'));
+            $form['genres'] = array_values(array_unique(array_filter(
+                array_map('intval', (array) $this->request->postRaw('genres'))
+            )));
+
+            $errors = $this->movieAdmin->save($editing ? $id : null, $form);
+            if (!$errors) {
+                $this->flash->add('success', 'Movie saved.');
+                $this->response->redirect(Url::page('admin_movies'));
+            }
+        }
+
+        return [
+            'pageTitle' => $editing ? 'Edit movie' : 'New movie',
+            'editing' => $editing,
+            'errors' => $errors,
+            'form' => $form,
+            'id' => $id,
+            'genres' => $this->movieAdminRepo->genres(),
         ];
     }
 }
