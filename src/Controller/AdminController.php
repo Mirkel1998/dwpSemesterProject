@@ -113,7 +113,7 @@ final class AdminController
         ];
     }
 
-    // Month calendar for creating and reviewing showtimes; POST adds a showtime.
+    // Month calendar for reviewing showtimes; POST adds a showtime or deletes one.
     public function showtimes(): array
     {
         $this->auth->requireAdmin();
@@ -127,6 +127,16 @@ final class AdminController
 
         if ($this->request->isPost()) {
             $this->csrf->check();
+
+            if ($this->request->post('action') === 'delete') {
+                $showtimeId = $this->request->postInt('showtimeID');
+                $show = $showtimeId ? $this->showtimes->findForAdmin($showtimeId) : null;
+                $error = $this->showtimeService->delete($showtimeId);
+                $error ? $this->flash->add('error', $error) : $this->flash->add('success', 'Showtime deleted.');
+                $day = $show ? substr($show['starts_at'], 0, 10) : $selectedDay->format('Y-m-d');
+                $this->response->redirect(Url::page('admin_showtimes', ['day' => $day]));
+            }
+
             [$errors, $startsAt] = $this->showtimeService->create(
                 $this->request->postRaw('movieID'),
                 $this->request->postRaw('theaterID'),
@@ -283,6 +293,56 @@ final class AdminController
             'form' => $form,
             'id' => $id,
             'genres' => $this->movieAdminRepo->genres(),
+        ];
+    }
+
+    // Edit one showtime; once seats are booked only its price can change.
+    public function editShowtime(): array
+    {
+        $this->auth->requireAdmin();
+
+        $id = $this->request->queryInt('id') ?: $this->request->postInt('id');
+        $show = $id ? $this->showtimes->findForAdmin($id) : null;
+        if (!$show) {
+            $this->response->notFound('Showtime not found.');
+        }
+
+        $form = [
+            'movieID' => $show['movieID'],
+            'theaterID' => $show['theaterID'],
+            'show_date' => substr($show['starts_at'], 0, 10),
+            'show_time' => substr($show['starts_at'], 11, 5),
+            'price' => $show['price'],
+        ];
+        $errors = [];
+
+        if ($this->request->isPost()) {
+            $this->csrf->check();
+            $form['movieID'] = $this->request->postRaw('movieID');
+            $form['theaterID'] = $this->request->postRaw('theaterID');
+            $form['price'] = $this->request->postRaw('price');
+            $form['show_date'] = $this->request->post('show_date');
+            $form['show_time'] = $this->request->post('show_time');
+
+            [$errors, $startsAt] = $this->showtimeService->update(
+                $id, $form['movieID'], $form['theaterID'], $form['price'], $form['show_date'], $form['show_time']
+            );
+            if (!$errors) {
+                $this->flash->add('success', 'Showtime updated.');
+                $this->response->redirect(Url::page('admin_showtimes', ['day' => $startsAt->format('Y-m-d')]));
+            }
+        }
+
+        return [
+            'pageTitle' => 'Edit showtime',
+            'id' => $id,
+            'show' => $show,
+            'locked' => (int) $show['booked_seats'] > 0,
+            'started' => strtotime($show['starts_at']) <= time(),
+            'form' => $form,
+            'errors' => $errors,
+            'movies' => $this->movies->options(),
+            'theaters' => $this->showtimes->theaterOptions(),
         ];
     }
 }

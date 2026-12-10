@@ -79,11 +79,42 @@ final class ShowtimeRepository
         return $stmt->fetch();
     }
 
-    public function hasConflict(int $theaterId, string $startsAt): bool
+    // True when the theater already has a showtime at that time (ignoring $exceptId when editing).
+    public function hasConflict(int $theaterId, string $startsAt, int $exceptId = 0): bool
     {
-        $stmt = $this->pdo->prepare('SELECT 1 FROM showtimes WHERE theaterID = ? AND starts_at = ? LIMIT 1');
-        $stmt->execute([$theaterId, $startsAt]);
+        $stmt = $this->pdo->prepare(
+            'SELECT 1 FROM showtimes WHERE theaterID = ? AND starts_at = ? AND showtimeID <> ? LIMIT 1'
+        );
+        $stmt->execute([$theaterId, $startsAt, $exceptId]);
         return (bool) $stmt->fetchColumn();
+    }
+
+    // One showtime for the admin editor, with how many seats are already booked.
+    public function findForAdmin(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT s.showtimeID, s.movieID, s.theaterID, s.starts_at, s.price,
+                    (SELECT COUNT(*) FROM bookings b WHERE b.showtimeID = s.showtimeID) AS booked_seats
+             FROM showtimes s WHERE s.showtimeID = ?'
+        );
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function update(int $id, int $movieId, int $theaterId, string $startsAt, int $price): void
+    {
+        $this->pdo->prepare('UPDATE showtimes SET movieID = ?, theaterID = ?, starts_at = ?, price = ? WHERE showtimeID = ?')
+            ->execute([$movieId, $theaterId, $startsAt, $price, $id]);
+    }
+
+    public function updatePrice(int $id, int $price): void
+    {
+        $this->pdo->prepare('UPDATE showtimes SET price = ? WHERE showtimeID = ?')->execute([$price, $id]);
+    }
+
+    public function delete(int $id): void
+    {
+        $this->pdo->prepare('DELETE FROM showtimes WHERE showtimeID = ?')->execute([$id]);
     }
 
     public function create(int $movieId, int $theaterId, string $startsAt, int $price): void

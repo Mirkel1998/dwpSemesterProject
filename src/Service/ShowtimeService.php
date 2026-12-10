@@ -71,6 +71,78 @@ final class ShowtimeService
     // no errors means the showtime was added.
     public function create(mixed $movieId, mixed $theaterId, mixed $price, string $date, string $time): array
     {
+        [$errors, $parsed, $values] = $this->validate($movieId, $theaterId, $price, $date, $time, 0);
+        if ($errors) {
+            return [$errors, $parsed];
+        }
+
+        try {
+            $this->showtimes->create($values['movieId'], $values['theaterId'], $values['startsAt'], $values['price']);
+            return [[], $parsed];
+        } catch (PDOException $ex) {
+            error_log($ex->getMessage());
+            return [['Could not add the showtime. Please try again.'], $parsed];
+        }
+    }
+
+    // Validate and update a future showtime. Once seats are booked only the price can change,
+    // so existing tickets keep pointing at the movie, theater and time they were bought for.
+    // Returns [error messages, parsed start time or null].
+    public function update(int $id, mixed $movieId, mixed $theaterId, mixed $price, string $date, string $time): array
+    {
+        $current = $this->showtimes->findForAdmin($id);
+        if (!$current) {
+            return [['Showtime not found.'], null];
+        }
+        if (strtotime($current['starts_at']) <= time()) {
+            return [['This showtime has already started and cannot be edited.'], null];
+        }
+
+        try {
+            if ((int) $current['booked_seats'] > 0) {
+                $newPrice = filter_var($price, FILTER_VALIDATE_INT);
+                if (!$newPrice || $newPrice < 1) {
+                    return [['Enter a ticket price greater than zero.'], null];
+                }
+                $this->showtimes->updatePrice($id, $newPrice);
+                return [[], new DateTimeImmutable($current['starts_at'])];
+            }
+
+            [$errors, $parsed, $values] = $this->validate($movieId, $theaterId, $price, $date, $time, $id);
+            if ($errors) {
+                return [$errors, $parsed];
+            }
+            $this->showtimes->update($id, $values['movieId'], $values['theaterId'], $values['startsAt'], $values['price']);
+            return [[], $parsed];
+        } catch (PDOException $ex) {
+            error_log($ex->getMessage());
+            return [['Could not update the showtime. Please try again.'], null];
+        }
+    }
+
+    // Returns an error message, or null when the showtime was deleted. Booked showtimes are kept.
+    public function delete(?int $id): ?string
+    {
+        $current = $id ? $this->showtimes->findForAdmin($id) : null;
+        if (!$current) {
+            return 'Showtime not found.';
+        }
+        if ((int) $current['booked_seats'] > 0) {
+            return 'This showtime has bookings and cannot be deleted.';
+        }
+
+        try {
+            $this->showtimes->delete($id);
+            return null;
+        } catch (PDOException $ex) {
+            error_log($ex->getMessage());
+            return 'Could not delete the showtime.';
+        }
+    }
+
+    // Shared form rules. Returns [errors, parsed start time or null, cleaned values].
+    private function validate(mixed $movieId, mixed $theaterId, mixed $price, string $date, string $time, int $exceptId): array
+    {
         $movieId = filter_var($movieId, FILTER_VALIDATE_INT);
         $theaterId = filter_var($theaterId, FILTER_VALIDATE_INT);
         $price = filter_var($price, FILTER_VALIDATE_INT);
@@ -91,26 +163,23 @@ final class ShowtimeService
             $errors[] = 'Choose a valid showtime date and time.';
         }
         if ($errors) {
-            return [$errors, $parsed];
+            return [$errors, $parsed, []];
         }
 
         try {
             $checks = $this->showtimes->checkScheduling($movieId, $theaterId, $startsAt);
             if (!(int) $checks['movie_exists'] || !(int) $checks['theater_exists']) {
-                return [['The selected movie or theater is no longer available.'], $parsed];
+                $errors[] = 'The selected movie or theater is no longer available.';
+            } elseif (!(int) $checks['is_future']) {
+                $errors[] = 'Showtimes must be scheduled in the future.';
+            } elseif ($this->showtimes->hasConflict($theaterId, $startsAt, $exceptId)) {
+                $errors[] = 'That theater already has a showtime at this date and time.';
             }
-            if (!(int) $checks['is_future']) {
-                return [['Showtimes must be scheduled in the future.'], $parsed];
-            }
-            if ($this->showtimes->hasConflict($theaterId, $startsAt)) {
-                return [['That theater already has a showtime at this date and time.'], $parsed];
-            }
-
-            $this->showtimes->create($movieId, $theaterId, $startsAt, $price);
-            return [[], $parsed];
         } catch (PDOException $ex) {
             error_log($ex->getMessage());
-            return [['Could not add the showtime. Please try again.'], $parsed];
+            $errors[] = 'Could not check the schedule. Please try again.';
         }
+
+        return [$errors, $parsed, compact('movieId', 'theaterId', 'price', 'startsAt')];
     }
 }
