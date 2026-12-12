@@ -11,6 +11,7 @@ require dirname(__DIR__) . '/includes/header.php';
 <h1>ADMIN PANEL</h1>
 <a class="btn" href="admin_user.php">+ New user</a>
 <a class="btn" href="contact_messages.php">Contact messages</a>
+<a class="btn" href="admin_bookings.php">Bookings</a>
 <a class="btn" href="admin_movies.php">Manage movies</a>
 <a class="btn" href="admin_showtimes.php">Manage showtimes</a>
 <a class="btn" href="admin_news.php">Manage news</a>

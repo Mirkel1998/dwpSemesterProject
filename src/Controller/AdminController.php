@@ -8,6 +8,7 @@ use App\Core\Flash;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Url;
+use App\Repository\BookingRepository;
 use App\Repository\MovieAdminRepository;
 use App\Repository\MovieCatalogRepository;
 use App\Repository\MovieRepository;
@@ -20,7 +21,7 @@ use App\Service\ShowtimeService;
 use App\Service\UserAdminService;
 use DateTimeImmutable;
 
-// Admin-only pages: user management, the showtime calendar, news posts, company information, and movies.
+// Admin-only pages: user management, booking overview, the showtime calendar, news posts, company information, and movies.
 final class AdminController
 {
     public function __construct(
@@ -38,7 +39,8 @@ final class AdminController
         private CompanyService $companyService,
         private MovieAdminService $movieAdmin,
         private MovieAdminRepository $movieAdminRepo,
-        private MovieCatalogRepository $catalog
+        private MovieCatalogRepository $catalog,
+        private BookingRepository $bookings
     ) {
     }
 
@@ -59,6 +61,34 @@ final class AdminController
         }
 
         return ['pageTitle' => 'Admin', 'admin' => $admin, 'users' => $this->users->listAll()];
+    }
+
+    // Booking overview filtered by show date range, movie and user (GET parameters).
+    public function bookings(): array
+    {
+        $this->auth->requireAdmin();
+
+        $validDate = static function (string $value): ?string {
+            $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+            return $date && $date->format('Y-m-d') === $value ? $value : null;
+        };
+        $filters = [
+            'from' => $validDate($this->request->query('from')),
+            'to' => $validDate($this->request->query('to')),
+            'movie' => $this->request->queryInt('movie'),
+            'user' => $this->request->queryInt('user'),
+        ];
+        $rows = $this->bookings->search($filters['from'], $filters['to'], $filters['movie'], $filters['user']);
+
+        return [
+            'pageTitle' => 'Bookings',
+            'filters' => $filters,
+            'filtered' => (bool) array_filter($filters, static fn ($value) => $value !== null),
+            'bookings' => $rows,
+            'total' => array_sum(array_column($rows, 'price_paid')),
+            'movies' => $this->movies->options(),
+            'users' => $this->users->listAll(),
+        ];
     }
 
     // Create a user, or edit one when an ID is supplied.
