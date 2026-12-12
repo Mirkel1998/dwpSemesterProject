@@ -1,8 +1,8 @@
--- Demo schedule for the next 14 days, equivalent to db/seeds/seed_showtimes.php.
+-- Demo schedule for the next 2 months, equivalent to db/seeds/seed_showtimes.php.
 -- Run this in phpMyAdmin (or any MySQL client) against the target database.
 -- Requires movies and theaters to already exist.
 -- Idempotent: existing movie/theater/time combinations are skipped.
--- Script for creating demo showtimes for the next 14 days via the "cloned" version of the DB on simply
+-- Script for creating demo showtimes for the next 2 months via the "cloned" version of the DB on simply
 
 INSERT INTO `showtimes` (movieID, theaterID, starts_at, price)
 SELECT DISTINCT m.movieID, t.theaterID, slot.starts_at, 90
@@ -20,14 +20,17 @@ JOIN (
 CROSS JOIN (
     SELECT TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL d.n DAY), s.t) AS starts_at
     FROM (
-        SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
-        UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8
-        UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12
-        UNION ALL SELECT 13 UNION ALL SELECT 14
+        -- 1..99, limited to the days between today and two months from today
+        SELECT tens.n * 10 + ones.n AS n
+        FROM (SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+              UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) ones
+        CROSS JOIN (SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+              UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) tens
     ) d
     CROSS JOIN (
         SELECT '18:00:00' AS t UNION ALL SELECT '21:00:00'
     ) s
+    WHERE d.n BETWEEN 1 AND DATEDIFF(DATE_ADD(CURDATE(), INTERVAL 2 MONTH), CURDATE())
 ) slot
 WHERE NOT EXISTS (
     SELECT 1 FROM `showtimes` x

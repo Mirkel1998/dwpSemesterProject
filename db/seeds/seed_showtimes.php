@@ -38,6 +38,9 @@ if (!$firstDate) {
     throw new RuntimeException('Could not read the database calendar date.');
 }
 
+// The schedule runs from tomorrow until two months from today.
+$lastDate = $firstDate->modify('+2 months');
+
 // This INSERT ... WHERE NOT EXISTS pattern is how we make the script
 // idempotent (safe to run repeatedly): it only inserts a showtime if that
 // exact movie/theater/time combination isn't already in the table, so
@@ -69,10 +72,10 @@ try {
             (int) $theaters[($firstTheaterIndex + 1) % count($theaters)],
         ]));
 
-        // Build 14 days of showings, two per day (evening + late showing),
+        // Build two months of showings, two per day (evening + late showing),
         // for each theater this movie is playing in.
-        for ($day = 1; $day <= 14; $day++) {
-            $date = $firstDate->modify('+' . $day . ' days')->format('Y-m-d');
+        for ($day = $firstDate->modify('+1 day'); $day <= $lastDate; $day = $day->modify('+1 day')) {
+            $date = $day->format('Y-m-d');
             foreach ($movieTheaters as $theaterID) {
                 foreach (['18:00:00', '21:00:00'] as $time) {
                     $startsAt = $date . ' ' . $time;
@@ -97,4 +100,4 @@ try {
     throw $error;
 }
 
-echo "Added $inserted demo showtimes for the next 14 days. Existing showtimes were left unchanged.\n";
+echo "Added $inserted demo showtimes for the next 2 months. Existing showtimes were left unchanged.\n";
